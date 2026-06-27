@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\tr_rumah_penghuni;
 use Illuminate\Http\Request;
-use function Laravel\Prompts\search;
+use Illuminate\Database\QueryException;
 
 class TrRumahPenghuniController extends Controller
 {
@@ -137,11 +137,22 @@ class TrRumahPenghuniController extends Controller
             ], 404);
         }
 
-        $data->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'deleted successfully',
-        ], 200);
+        try {
+            $data->delete();
+            return response()->json([
+                'success' => true,
+                'message' => 'deleted successfully',
+            ], 200);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus hunian: masih memiliki data terkait (tagihan atau pembayaran)',
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

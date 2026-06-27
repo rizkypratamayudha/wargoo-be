@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\mst_kategori_pengeluaran;
+use App\Models\tr_pengeluaran;
 
 class MstKategoriPengeluaranService
 {
@@ -27,6 +28,12 @@ class MstKategoriPengeluaranService
         if (!$data) {
             return null;
         }
+
+        $hasPengeluaran = tr_pengeluaran::where('kategori_pengeluaran_id', $id)->exists();
+        if ($hasPengeluaran) {
+            throw new \Exception('Kategori pengeluaran masih memiliki data pengeluaran terkait');
+        }
+
         $data->delete();
         return $data;
     }

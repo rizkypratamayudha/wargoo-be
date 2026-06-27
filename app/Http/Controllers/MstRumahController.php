@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\mst_rumah;
 use App\Services\MstRumahService;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class MstRumahController extends Controller
 {
@@ -102,10 +103,22 @@ class MstRumahController extends Controller
      */
     public function destroy($id)
     {
-        $this->mstRumahService->deleteRumah($id);
-        return response()->json([
-            'success' => true,
-            'message' => 'deleted successfully',
-        ], 200);
+        try {
+            $this->mstRumahService->deleteRumah($id);
+            return response()->json([
+                'success' => true,
+                'message' => 'deleted successfully',
+            ], 200);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus rumah: masih memiliki data terkait (hunian, tagihan, atau pembayaran)',
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\TrPengeluaranService;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class TrPengeluaranController extends Controller
 {
@@ -85,18 +86,30 @@ class TrPengeluaranController extends Controller
 
     public function destroy($id)
     {
-        $data = $this->service->delete($id);
-        if (!$data) {
+        try {
+            $data = $this->service->delete($id);
+            if (!$data) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'data not found',
+                    'data' => null,
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pengeluaran berhasil dihapus',
+            ], 200);
+        } catch (QueryException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'data not found',
-                'data' => null,
-            ], 404);
+                'message' => 'Gagal menghapus pengeluaran: data memiliki keterkaitan dengan tabel lain',
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
         }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Pengeluaran berhasil dihapus',
-        ], 200);
     }
 }
