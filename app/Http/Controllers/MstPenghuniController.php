@@ -18,7 +18,7 @@ class MstPenghuniController extends Controller
      */
     public function index(Request $request)
     {
-        $data = mst_penghuni::query()
+        $query = mst_penghuni::query()
             ->when($request->search, function ($query, $search) {
                 $query->where('nama_lengkap', 'LIKE', "%{$search}%")
                     ->orWhere('no_telepon', 'LIKE', "%{$search}%");
@@ -26,8 +26,11 @@ class MstPenghuniController extends Controller
             ->when($request->status, function ($query, $status) {
                 $query->where('status_penghuni', $status);
             })
-            ->latest()
-            ->paginate(10);
+            ->latest();
+            
+        $data = $request->has('page')
+            ? $query->paginate(10)
+            : $query->get();
 
         return response()->json([
             'success' => true,
@@ -43,10 +46,10 @@ class MstPenghuniController extends Controller
     {
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:255',
-            'foto_ktp' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'status_penghuni' => 'required|in:tetap,kontrak',
             'no_telepon' => 'required|string|max:20',
-            'status_pernikahan' => 'required|in:menikah,belum_menikah'
+            'status_pernikahan' => 'required|in:menikah,belum_menikah',
+            'foto_ktp' => 'required|file|image|max:2048',
         ]);
 
         $this->mstPenghuniService->createPenghuni($validated);
@@ -84,10 +87,10 @@ class MstPenghuniController extends Controller
     {
         $validated = $request->validate([
             'nama_lengkap' => 'required|string|max:255',
-            'foto_ktp' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'status_penghuni' => 'required|in:tetap,kontrak',
             'no_telepon' => 'required|string|max:20',
-            'status_pernikahan' => 'required|in:menikah,belum_menikah'
+            'status_pernikahan' => 'required|in:menikah,belum_menikah',
+            'foto_ktp' => 'nullable|file|image|max:2048',
         ]);
 
         $data = $this->mstPenghuniService->updatePenghuni($id, $validated);

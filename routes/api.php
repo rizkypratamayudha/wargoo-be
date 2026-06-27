@@ -5,6 +5,7 @@ use App\Http\Controllers\MstKategoriPengeluaranController;
 use App\Http\Controllers\MstRumahController;
 use App\Http\Controllers\MstUserController;
 use App\Http\Controllers\MstPenghuniController;
+use App\Http\Controllers\TrRumahPenghuniController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -27,3 +28,7 @@ Route::apiResource('rumah', MstRumahController::class);
 Route::apiResource('iuran', MstJenisIuranController::class);
 Route::apiResource('kategori-pengeluaran', MstKategoriPengeluaranController::class);
 Route::apiResource('penghuni', MstPenghuniController::class);
+
+// tr
+Route::apiResource('rumah-penghuni', TrRumahPenghuniController::class);
+

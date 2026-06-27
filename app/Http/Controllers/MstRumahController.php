@@ -18,7 +18,7 @@ class MstRumahController extends Controller
      */
     public function index(Request $request)
     {
-        $data = mst_rumah::query()
+        $query = mst_rumah::query()
             ->when($request->search, function ($query, $search) {
                 $query->where('nomor_rumah', 'LIKE', "%{$search}%")
                     ->orWhere('alamat', 'LIKE', "%{$search}%");
@@ -26,8 +26,12 @@ class MstRumahController extends Controller
             ->when($request->kategori, function ($query, $kategori) {
                 $query->where('kategori', $kategori);
             })
-            ->latest()
-            ->paginate(10);
+            ->latest();
+
+        // Jika ada param page, pakai pagination, jika tidak ambil semua
+        $data = $request->has('page')
+            ? $query->paginate(10)
+            : $query->get();
 
         return response()->json([
             'success' => true,
@@ -79,17 +83,17 @@ class MstRumahController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, $id)
-    {   
+    {
         $validated = $request->validate([
-            'nomor_rumah' => 'required|integer|unique:mst_rumah,nomor_rumah,'.$id,
+            'nomor_rumah' => 'required|integer|unique:mst_rumah,nomor_rumah,' . $id,
             'alamat' => 'required|string|max:255',
             'kategori' => 'required|in:tetap,non_tetap'
         ]);
 
         $this->mstRumahService->updateRumah($id, $validated);
         return response()->json([
-            'success'=> true,
-            'message'=> 'updated successfully',
+            'success' => true,
+            'message' => 'updated successfully',
         ], 200);
     }
 
@@ -100,8 +104,8 @@ class MstRumahController extends Controller
     {
         $this->mstRumahService->deleteRumah($id);
         return response()->json([
-            'success'=> true,
-            'message'=> 'deleted successfully',
+            'success' => true,
+            'message' => 'deleted successfully',
         ], 200);
     }
 }
