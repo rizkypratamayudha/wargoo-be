@@ -18,7 +18,7 @@ class MstRumahController extends Controller
      */
     public function index(Request $request)
     {
-        $query = mst_rumah::query()
+        $query = mst_rumah::with('hunian')
             ->when($request->search, function ($query, $search) {
                 $query->where('nomor_rumah', 'LIKE', "%{$search}%")
                     ->orWhere('alamat', 'LIKE', "%{$search}%");

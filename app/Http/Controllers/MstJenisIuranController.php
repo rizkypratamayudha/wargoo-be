@@ -18,12 +18,15 @@ class MstJenisIuranController extends Controller
      */
     public function index(Request $request)
     {   
-        $data = mst_jenis_iuran::query()
+        $query = mst_jenis_iuran::query()
             ->when($request->search, function ($query, $search) {
                 $query->where('nama', 'LIKE', "%{$search}%");
             })
-            ->latest()
-            ->paginate(10);
+            ->latest();
+        
+        $data = $request->has('page')
+            ? $query->paginate(10)
+            : $query->get();
         
         return response()->json([
             'success' => true,
