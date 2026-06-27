@@ -6,22 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('tr_rumah_penghunis', function (Blueprint $table) {
+        Schema::create('tr_rumah_penghuni', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('rumah_id')->constrained('mst_rumah');
+            $table->foreignId('penghuni_id')->constrained('mst_penghuni');
+            $table->date('tanggal_mulai');
+            $table->date('tanggal_selesai')->nullable();
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('tr_rumah_penghunis');
+        Schema::dropIfExists('tr_rumah_penghuni');
     }
 };

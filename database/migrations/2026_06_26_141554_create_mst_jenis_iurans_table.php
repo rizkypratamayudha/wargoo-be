@@ -6,22 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('mst_jenis_iurans', function (Blueprint $table) {
+        Schema::create('mst_jenis_iuran', function (Blueprint $table) {
             $table->id();
+            $table->string('nama');
+            $table->decimal('nominal', 12, 2);
+            $table->enum('periode', ['bulanan', 'tahunan']);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('mst_jenis_iurans');
+        Schema::dropIfExists('mst_jenis_iuran');
     }
 };
