@@ -86,13 +86,18 @@ class MstPenghuniController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $validated = $request->validate([
+        $rules = [
             'nama_lengkap' => 'required|string|max:255',
             'status_penghuni' => 'required|in:tetap,kontrak',
             'no_telepon' => 'required|string|max:20',
             'status_pernikahan' => 'required|in:menikah,belum_menikah',
-            'foto_ktp' => 'nullable|file|image|max:2048',
-        ]);
+        ];
+
+        if ($request->hasFile('foto_ktp')) {
+            $rules['foto_ktp'] = 'required|file|image|max:2048';
+        }
+
+        $validated = $request->validate($rules);
 
         $data = $this->mstPenghuniService->updatePenghuni($id, $validated);
 
