@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\mst_user;
 use Illuminate\Http\Request;
 use App\Services\MstUserService;
+use Illuminate\Database\QueryException;
 
 class MstUserController extends Controller
 {
@@ -109,10 +110,22 @@ class MstUserController extends Controller
      */
     public function destroy($id)
     {
-        $this->mstUserService->deleteUser($id);
-        return response()->json([
-            'success' => true,
-            'message' => 'user deleted successfully',
-        ], 200);
+        try {
+            $this->mstUserService->deleteUser($id);
+            return response()->json([
+                'success' => true,
+                'message' => 'user deleted successfully',
+            ], 200);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus user: masih memiliki data terkait',
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

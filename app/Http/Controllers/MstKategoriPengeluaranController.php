@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\mst_kategori_pengeluaran;
 use App\Services\MstKategoriPengeluaranService;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 
 class MstKategoriPengeluaranController extends Controller
 {
@@ -96,10 +97,22 @@ class MstKategoriPengeluaranController extends Controller
      */
     public function destroy($id)
     {
-        $this->mstKategoriService->delete($id);
-        return response()->json([
-            'success' => true,
-            'message' => 'deleted successfully',
-        ], 200);
+        try {
+            $this->mstKategoriService->delete($id);
+            return response()->json([
+                'success' => true,
+                'message' => 'deleted successfully',
+            ], 200);
+        } catch (QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus kategori pengeluaran: masih memiliki data terkait (pengeluaran)',
+            ], 400);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\mst_jenis_iuran;
+use App\Models\tr_tagihan;
 
 class MstJenisIuranService
 {
@@ -24,6 +25,12 @@ class MstJenisIuranService
         if (!$data) {
             return null;
         }
+
+        $hasTagihan = tr_tagihan::where('jenis_iuran_id', $id)->exists();
+        if ($hasTagihan) {
+            throw new \Exception('Jenis iuran masih memiliki tagihan terkait');
+        }
+
         $data->delete();
         return $data;
     }

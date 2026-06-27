@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\mst_penghuni;
+use App\Models\tr_rumah_penghuni;
+use App\Models\tr_tagihan;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,11 +44,24 @@ class MstPenghuniService
             return null;
         }
 
-        if ($data->foto_ktp) {
-            Storage::disk('public')->delete($data->foto_ktp);
+        $hasHunian = tr_rumah_penghuni::where('penghuni_id', $id)->exists();
+        if ($hasHunian) {
+            throw new \Exception('Penghuni masih memiliki data hunian aktif');
         }
 
+        $hasTagihan = tr_tagihan::where('penghuni_id', $id)->exists();
+        if ($hasTagihan) {
+            throw new \Exception('Penghuni masih memiliki tagihan terkait');
+        }
+
+        $fotoPath = $data->foto_ktp;
+
         $data->delete();
+
+        if ($fotoPath) {
+            Storage::disk('public')->delete($fotoPath);
+        }
+
         return $data;
     }
 }

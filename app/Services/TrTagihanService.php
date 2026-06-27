@@ -127,6 +127,10 @@ class TrTagihanService
             return null;
         }
 
+        if ($tagihan->pembayaran_id) {
+            throw new \Exception('Tagihan sudah memiliki pembayaran terkait, gunakan batal bayar terlebih dahulu');
+        }
+
         $tagihan->delete();
         return $tagihan;
     }
